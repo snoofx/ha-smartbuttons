@@ -349,15 +349,15 @@ class PanelLink:
         watch = [e for e in hello.get("watch", []) if isinstance(e, str)]
         self._send({"type": "password", "password": self.store.password})
         self._send({"type": "welcome", "ha_version": HA_VERSION, "proto": PROTOCOL})
-        states = {}
+        # One message per entity: the panel parses each message into a 2 KiB JSON document,
+        # all states of a page set at once do not fit from about 14 entities and get dropped.
         for entity_id in watch:
             state = self.hass.states.get(entity_id)
             if state is None and entity_id not in self._warned:
                 self._warned.add(entity_id)
                 _LOGGER.warning("%s shows %s, which does not exist in HA", self.name, entity_id)
-            states[entity_id] = state_payload(state)
-        if states:
-            self._send({"type": "event", "event": {"a": states}})
+            self._send({"type": "event", "event": {"a": {entity_id: state_payload(state)}}})
+        if watch:
             self._unsub_states = async_track_state_change_event(self.hass, watch, self._on_state)
         self._set_connected(True)
 

@@ -34,7 +34,7 @@ HA                                   Panel
  |  rev anders:   config ------------>|  → Neustart, oder neues hello bei gleicher Belegung
  |  password ------------------------>|
  |  welcome ------------------------->|
- |  event (alle Zustände) ----------->|
+ |  event (je Entität eins) --------->|
  |        ... laufender Betrieb ...   |
  |  event (Änderung) ---------------->|
  |<----------- call_service ----------|
@@ -163,6 +163,10 @@ Attribute, die das Panel anzeigt: `hvac_action`, `current_temperature`, `tempera
 Eine Entität, die es in HA nicht gibt, kommt als `"s": "unavailable"`. Das Panel versteht auch
 Änderungen im Format `"c": {"<entity>": {"+": {…}}}`, die HA im lokalen Modus schickt. Die
 Integration selbst sendet immer `a`.
+
+Die Integration schickt jede Entität in einer eigenen Nachricht, auch die Anfangszustände nach
+`welcome`. Das Panel liest jede Nachricht in ein JSON-Dokument mit 2 KiB. Alle Zustände in einer
+Nachricht passten ab etwa 14 Entitäten nicht mehr hinein, das Panel verwarf sie dann ganz.
 
 `rev` ist die Revision der Belegung: die ersten 12 Hex-Zeichen des SHA-1 über die Belegung als
 kompaktes JSON mit sortierten Schlüsseln. HA berechnet sie, das Panel speichert sie nur.
